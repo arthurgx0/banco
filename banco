@@ -1,0 +1,107 @@
+import random
+
+def criarusuario():
+    nome=input("\nDigite o seu nome: ")
+    cpf=input("Digite o seu CPF: ")
+    saldo=0
+    conta=str(random.randint(10000, 99999))
+    print(f"Número da sua conta: {conta}")
+
+    usuario={
+        'nome': nome,
+        'cpf': cpf,
+        'conta': conta,
+        'saldo': saldo
+    }
+    return usuario
+
+def menu(usuario, usuarios):
+    while True:
+        opcao=int(input(f"\n=== MENU ===\n(1) DEPOSITAR\n(2) SACAR\n(3) TRANSFERIR\n(4) VER EXTRATO\n(5) TROCAR DE CONTA\n(6) ADICIONAR CONTA\n(7) SAIR\n\nDigite a opcao desejada: "))
+        if opcao==1:
+            deposito=float(input("\nDigite o valor do seu deposito: "))
+            usuario['saldo']+=deposito
+            print(f"Depósito de R${deposito:.2f} realizado")
+
+        elif opcao==2:
+            sacar=float(input("\nDigite o valor do seu saque: "))
+            if sacar<=usuario['saldo']:
+                usuario['saldo'] -= sacar
+                print(f"Saque de R${sacar:.2f} realizado")
+            else:
+                print("\nSaldo insuficiente!")
+
+        elif opcao==3:
+            numero_destino=input("\nDigite o número da conta de destino: ")
+            valor=float(input("Digite o valor da transferência: "))
+
+            destino=None
+            for u in usuarios:
+                if u['conta']==numero_destino:
+                    destino=u
+                    break
+
+            if destino:
+                if valor<=usuario['saldo']:
+                    usuario['saldo']-=valor
+                    destino['saldo']+=valor
+                    print(f"\nTransferência de R${valor:.2f} para {destino['nome']} (conta {destino['conta']}) realizada")
+                else:
+                    print("\nSaldo insuficiente para transferência.")
+            else:
+                print("\nConta de destino não encontrada.")
+
+        elif opcao==4:
+            print("\n=== EXTRATO ===")
+            print(f"\nNome: {usuario['nome']}")
+            print(f"CPF: {usuario['cpf']}")
+            print(f"Número da conta: {usuario['conta']}")
+            print(f"Saldo: R$ {usuario['saldo']:.2f}")
+
+        elif opcao==5:
+            print("\nTroca de conta")
+            return
+        
+        elif opcao==6:
+            print("\n=== CRIAÇÃO DE USUÁRIOS ===")
+            print("\nAdicionando nova conta")
+            novo_usuario=criarusuario()
+            usuarios.append(novo_usuario)
+            return
+        
+        elif opcao==7:
+            print("Deslogado")
+            exit()
+
+        else:
+            print("\nOpção inválida. Tente novamente.")
+
+print("=== BEM-VINDO AO BANCO ===")
+print("\nCrie sua conta abaixo:")
+usuarios=[]
+usuario1=criarusuario()
+usuarios.append(usuario1)
+
+while True:
+    mais=input("\nDeseja criar outro usuário? (s/n): ").lower()
+    if mais=='s':
+        novo=criarusuario()
+        usuarios.append(novo)
+    else:
+        break
+    
+while True:
+    print("\n=== LOGIN ===")
+    conta_login=input("\nDigite o número da sua conta: ")
+    usuario_logado=None
+    for u in usuarios:
+        if u['conta']==conta_login:
+            usuario_logado=u
+            break
+
+    if usuario_logado:
+        print(f"\nBem-vindo(a), {usuario_logado['nome']}!")
+        menu(usuario_logado, usuarios)
+
+    else:
+        print("\nConta não encontrada.")
